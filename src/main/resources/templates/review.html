@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>检查与审查 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div><a class="link" th:href="@{/settings/ai}">模型设置</a> <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form></div>
+</div>
+<div class="container">
+    <div class="flash success" th:if="${success}" th:text="${success}"></div>
+    <div class="flash error" th:if="${error}" th:text="${error}"></div>
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h1 th:text="${project.requirementName} + ' 检查与审查'">检查与审查</h1>
+            <span class="badge" th:text="${spec.status}">DRAFT</span>
+        </div>
+        <p class="muted">版本 v<span th:text="${spec.versionNo}"></span> · 四角色：产品、开发、测试、安全</p>
+
+        <h2>即时质量检查</h2>
+        <table th:if="${!#lists.isEmpty(quality)}">
+            <thead><tr><th>角色</th><th>优先级</th><th>发现</th></tr></thead>
+            <tbody>
+            <tr th:each="q : ${quality}">
+                <td th:text="${q.role}"></td>
+                <td><span class="badge" th:classappend="${q.priority}" th:text="${q.priority}"></span></td>
+                <td th:text="${q.finding}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(quality)}" class="muted">当前没有发现缺项或模糊表述。</p>
+
+        <h2>四角色审查</h2>
+        <div th:if="${!reviewed}" class="warning">还没有运行审查。点击“运行四角色审查”查看四个角色的结论。</div>
+        <div class="grid-2" th:if="${reviewed}">
+            <div class="role-box" th:each="entry : ${byRole}">
+                <strong th:text="${entry.key}"></strong>
+                <ul th:if="${!#lists.isEmpty(entry.value)}">
+                    <li th:each="r : ${entry.value}">
+                        <span class="badge" th:classappend="${r.priority}" th:text="${r.priority}"></span>
+                        <span th:text="${r.finding}"></span>
+                        <span class="muted" th:text="|（${r.verdict}）|"></span>
+                    </li>
+                </ul>
+                <span th:if="${#lists.isEmpty(entry.value)}" class="muted">待审查</span>
+            </div>
+        </div>
+
+        <div th:if="${hasP0}" class="warning" style="margin-top:12px">存在未关闭的P0问题，必须先回到规格页修改并重新审查，才能确认导出。</div>
+
+        <div class="actions">
+            <form th:action="@{/projects/{id}/review(id=${project.id})}" method="post" class="inline-form">
+                <button class="btn" type="submit">运行四角色审查</button>
+            </form>
+            <a th:if="${spec.status != 'CONFIRMED'}" class="btn secondary" th:href="@{/projects/{id}/spec(id=${project.id})}">编辑规格草稿</a>
+            <form th:if="${reviewed and !hasP0 and spec.status != 'CONFIRMED'}" th:action="@{/projects/{id}/confirm(id=${project.id})}" method="post" class="inline-form">
+                <button class="btn" type="submit" onclick="return confirm('确认后将保存规格快照并允许导出，确定吗？')">确认规格并归档</button>
+            </form>
+            <a th:if="${spec.status == 'CONFIRMED'}" class="btn" th:href="@{/projects/{id}/export(id=${project.id})}">导出提示词</a>
+            <a th:if="${spec.status == 'CONFIRMED'}" class="btn secondary" th:href="@{/projects/{id}/archive(id=${project.id})}">归档记录</a>
+            <a class="btn secondary" th:href="@{/projects/{id}(id=${project.id})}">返回项目</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

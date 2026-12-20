@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${project.name}">项目详情</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div><a class="link" th:href="@{/settings/ai}">模型设置</a> <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form></div>
+</div>
+<div class="container">
+    <div class="flash success" th:if="${success}" th:text="${success}"></div>
+    <div class="flash error" th:if="${error}" th:text="${error}"></div>
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h1 th:text="${project.name}"></h1>
+            <span class="badge" th:text="${spec == null} ? '尚未生成规格' : ${spec.status}">DRAFT</span>
+        </div>
+        <p><strong>背景：</strong><span th:text="${project.background}"></span></p>
+        <p><strong>技术栈：</strong><span th:text="${project.techStack == null ? '未填写' : project.techStack}"></span></p>
+        <p><strong>功能：</strong><span th:text="${project.requirementName}"></span></p>
+        <p><strong>需求：</strong><span th:text="${project.requirementText}"></span></p>
+        <p th:if="${project.constraintsText != null and !project.constraintsText.isEmpty()}"><strong>约束补充：</strong><span th:text="${project.constraintsText}"></span></p>
+
+        <div class="steps">
+            <span class="step done">1 提案：填写需求</span>
+            <span class="step" th:classappend="${spec != null} ? 'done' : ''">2 生成规格草稿</span>
+            <span class="step" th:classappend="${spec != null and (spec.status == 'REVIEWED' or spec.status == 'CONFIRMED')} ? 'done' : ''">3 审查与确认</span>
+            <span class="step" th:classappend="${spec != null and spec.status == 'CONFIRMED'} ? 'done' : ''">4 导出与归档</span>
+        </div>
+
+        <div class="actions">
+            <form th:action="@{/projects/{id}/generate(id=${project.id})}" method="post" class="inline-form">
+                <button class="btn" type="submit" th:text="${spec == null} ? '生成规格草稿' : '重新生成规格草稿'">生成规格草稿</button>
+            </form>
+            <a th:if="${spec != null}" class="btn secondary" th:href="@{/projects/{id}/spec(id=${project.id})}">查看/编辑规格</a>
+            <a th:if="${spec != null and (spec.status == 'REVIEWED' or spec.status == 'CONFIRMED')}" class="btn secondary" th:href="@{/projects/{id}/review(id=${project.id})}">查看审查</a>
+            <a th:if="${spec != null and spec.status == 'CONFIRMED'}" class="btn" th:href="@{/projects/{id}/export(id=${project.id})}">导出提示词</a>
+            <a th:if="${spec != null and spec.status == 'CONFIRMED'}" class="btn secondary" th:href="@{/projects/{id}/download/pack(id=${project.id})}">下载Vibe Coding包</a>
+            <a th:if="${spec != null and spec.status == 'CONFIRMED'}" class="btn secondary" th:href="@{/projects/{id}/archive(id=${project.id})}">归档记录</a>
+            <a th:if="${spec != null}" class="btn secondary" th:href="@{/projects/{id}/versions(id=${project.id})}">版本历史</a>
+            <a class="btn secondary" th:href="@{/projects/{id}/edit(id=${project.id})}">编辑项目</a>
+            <form th:action="@{/projects/{id}/delete(id=${project.id})}" method="post" class="inline-form" onsubmit="return confirm('确定删除这个项目吗？相关规格和记录也会删除。')">
+                <button class="btn danger" type="submit">删除项目</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

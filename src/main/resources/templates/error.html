@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>出错了 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="container">
+    <div class="card auth-card">
+        <h1>请求无法完成</h1>
+        <p><strong th:text="${status} ?: '系统异常'"></strong> <span th:text="${error}"></span></p>
+        <p class="muted" th:text="${message} ?: '请检查输入后重试。'"></p>
+        <div class="actions">
+            <a class="btn" th:href="@{/projects}">返回项目列表</a>
+            <a class="btn secondary" th:href="@{/login}">返回登录</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

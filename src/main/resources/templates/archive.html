@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>归档记录 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div><a class="link" th:href="@{/settings/ai}">模型设置</a> <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form></div>
+</div>
+<div class="container">
+    <div class="card">
+        <h1 th:text="${project.name} + ' 归档记录'">归档记录</h1>
+        <table th:if="${!#lists.isEmpty(specs)}">
+            <thead><tr><th>版本</th><th>状态</th><th>确认时间</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${specs}">
+                <td th:text="'v' + ${s.versionNo}"></td>
+                <td th:text="${s.status}"></td>
+                <td th:text="${s.confirmedAt}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(specs)}" class="muted">还没有确认归档的规格。</p>
+
+        <h2>归档操作记录</h2>
+        <table th:if="${!#lists.isEmpty(records)}">
+            <thead><tr><th>版本</th><th>归档时间</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${records}">
+                <td th:text="'v' + ${r['version_no']}"></td>
+                <td th:text="${r['archived_at']}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(records)}" class="muted">还没有归档操作记录。</p>
+        <div class="actions">
+            <a class="btn secondary" th:href="@{/projects/{id}(id=${project.id})}">返回项目</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

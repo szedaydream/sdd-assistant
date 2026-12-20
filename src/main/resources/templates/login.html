@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="container">
+    <div class="card auth-card">
+        <h1>SDD规格书助手</h1>
+        <p class="muted">把一句话需求变成清晰、完整、可验证的规格书。</p>
+        <div th:if="${success}" class="flash success" th:text="${success}"></div>
+        <div th:if="${error}" class="flash error" th:text="${error}"></div>
+        <div th:if="${param.error}" class="flash error">用户名或密码错误，或账号暂时锁定</div>
+        <div th:if="${param.logout}" class="flash success">已退出登录</div>
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="username">用户名</label>
+                <input id="username" type="text" name="username" autocomplete="username" required>
+            </div>
+            <div class="field">
+                <label for="password">密码</label>
+                <input id="password" type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn" type="submit">登录</button>
+        </form>
+        <p class="muted" style="margin-top:16px">还没有账号？<a th:href="@{/register}">使用邀请码注册</a></p>
+    </div>
+</div>
+</body>
+</html>

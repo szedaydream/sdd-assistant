@@ -1,0 +1,6 @@
+target
+.git
+.sdd-crypto.key
+*.log
+app.log
+app.err.log

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>版本对比 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div><a class="link" th:href="@{/settings/ai}">模型设置</a> <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form></div>
+</div>
+<div class="container">
+    <div class="card">
+        <h1>版本对比</h1>
+        <p class="muted" th:text="${project.name} + '：v' + ${fromSpec.versionNo} + ' → v' + ${toSpec.versionNo}"></p>
+        <div th:each="d : ${diffs}" class="role-box" style="margin-bottom:12px">
+            <strong th:text="${d.label}"></strong>
+            <span class="badge" th:classappend="${d.changed ? 'P0' : 'done'}" th:text="${d.changed ? '有修改' : '相同'}"></span>
+            <div class="grid-2" style="margin-top:8px">
+                <div><div class="muted" th:text="'v' + ${fromSpec.versionNo}"></div><pre style="white-space:pre-wrap" th:text="${d.oldText}"></pre></div>
+                <div><div class="muted" th:text="'v' + ${toSpec.versionNo}"></div><pre style="white-space:pre-wrap" th:text="${d.newText}"></pre></div>
+            </div>
+        </div>
+        <div class="actions">
+            <a class="btn secondary" th:href="@{/projects/{id}/versions(id=${project.id})}">返回版本历史</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

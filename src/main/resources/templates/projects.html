@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>我的项目 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div>
+        <a class="link" th:href="@{/settings/ai}">模型设置</a>
+        <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form>
+    </div>
+</div>
+<div class="container">
+    <div class="flash success" th:if="${success}" th:text="${success}"></div>
+    <div class="flash error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h1>我的项目</h1>
+            <div class="actions" style="margin-top:0">
+                <form th:action="@{/projects/demo}" method="post" class="inline-form">
+                    <button class="btn secondary" type="submit">一键示例项目</button>
+                </form>
+                <a class="btn" th:href="@{/projects/new}">新建项目</a>
+            </div>
+        </div>
+        <p class="muted">流程：填写需求 → 生成规格草稿 → 检查审查 → 确认规格 → 导出提示词 → 归档快照。</p>
+        <table th:if="${!#lists.isEmpty(projects)}">
+            <thead><tr><th>项目</th><th>功能</th><th>规格状态</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${projects}">
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.requirementName}"></td>
+                <td>
+                    <span th:if="${latestSpecs[p.id] == null}" class="badge">尚未生成</span>
+                    <span th:if="${latestSpecs[p.id] != null}" class="badge" th:text="${latestSpecs[p.id].status}"></span>
+                </td>
+                <td><a th:href="@{/projects/{id}(id=${p.id})}">进入项目</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(projects)}" class="muted">还没有项目，点击右上角“新建项目”开始。</p>
+    </div>
+</div>
+</body>
+</html>

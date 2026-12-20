@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${editing} ? '编辑项目' : '新建项目'">项目</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div><a class="link" th:href="@{/settings/ai}">模型设置</a> <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form></div>
+</div>
+<div class="container">
+    <div class="card">
+        <h1 th:text="${editing} ? '编辑项目与需求' : '新建项目'"></h1>
+        <div th:if="${error}" class="flash error" th:text="${error}"></div>
+        <div th:if="${!editing}">
+            <h2>从模板开始</h2>
+            <p class="muted">选择常用功能模板会自动填好需求，生成规格后仍需要检查和修改。</p>
+            <div class="grid-2" style="margin-bottom:16px">
+                <div class="role-box" th:each="t : ${templates}">
+                    <strong th:text="${t.name}"></strong>
+                    <p class="muted" th:text="${t.description}"></p>
+                    <a class="btn secondary small" th:href="@{/projects/new(template=${t.id})}">使用模板</a>
+                </div>
+            </div>
+        </div>
+        <p class="muted">每个字段都可以点“AI辅助生成”，根据当前页面上下文生成，也可以先在旁边输入提示词再生成；生成结果需要自己检查后保存。</p>
+        <form th:action="@{${formAction}}" method="post" th:attr="data-project-id=${project.id}">
+            <div class="field">
+                <label for="name">项目名称</label>
+                <input id="name" type="text" name="name" th:value="${project.name}" required>
+                <div class="ai-assist" data-field="name">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：再简洁一点">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="background">项目背景</label>
+                <textarea id="background" name="background" required th:text="${project.background}"></textarea>
+                <div class="ai-assist" data-field="background">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：写成校园社团场景">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="techStack">技术栈</label>
+                <input id="techStack" type="text" name="techStack" th:value="${project.techStack}">
+                <div class="ai-assist" data-field="techStack">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：优先Java后端">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="requirementName">功能名称</label>
+                <input id="requirementName" type="text" name="requirementName" th:value="${project.requirementName}" required>
+                <div class="ai-assist" data-field="requirementName">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：起个短一点的功能名">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="requirementText">一句话需求</label>
+                <textarea id="requirementText" name="requirementText" required th:text="${project.requirementText}"></textarea>
+                <div class="ai-assist" data-field="requirementText">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：补充分享和管理员功能">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="constraintsText">约束补充</label>
+                <textarea id="constraintsText" name="constraintsText" th:text="${project.constraintsText}"></textarea>
+                <div class="ai-assist" data-field="constraintsText">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：补充安全和异常处理">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">保存</button>
+                <a class="btn secondary" th:href="@{/projects}">返回项目列表</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/ai-assist.js}"></script>
+</body>
+</html>

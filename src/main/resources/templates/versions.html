@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>版本历史 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div><a class="link" th:href="@{/settings/ai}">模型设置</a> <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form></div>
+</div>
+<div class="container">
+    <div class="flash success" th:if="${success}" th:text="${success}"></div>
+    <div class="card">
+        <h1 th:text="${project.name} + ' 版本历史'">版本历史</h1>
+        <p class="muted">确认后的版本会保存快照；回滚会复制成新的草稿版本，原版本保留。</p>
+        <table th:if="${!#lists.isEmpty(versions)}">
+            <thead><tr><th>版本</th><th>状态</th><th>创建时间</th><th>确认时间</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="v : ${versions}">
+                <td th:text="'v' + ${v.versionNo}"></td>
+                <td><span class="badge" th:text="${v.status}"></span></td>
+                <td th:text="${v.createdAt}"></td>
+                <td th:text="${v.confirmedAt == null ? '—' : v.confirmedAt}"></td>
+                <td>
+                    <div class="actions" style="margin-top:0">
+                        <form th:action="@{/projects/{id}/versions/{verId}/rollback(id=${project.id},verId=${v.id})}" method="post" class="inline-form" onsubmit="return confirm('将把该版本复制为新的草稿版本，确定吗？')">
+                            <button class="btn secondary small" type="submit">回滚为新草稿</button>
+                        </form>
+                        <a class="btn secondary small" th:href="@{/projects/{id}/versions/compare(id=${project.id},from=${v.id},to=${versions[0].id})}">与最新版对比</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(versions)}" class="muted">还没有规格版本。</p>
+        <div class="actions">
+            <a class="btn secondary" th:href="@{/projects/{id}(id=${project.id})}">返回项目</a>
+            <a class="btn secondary" th:href="@{/projects/{id}/spec(id=${project.id})}">查看当前规格</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

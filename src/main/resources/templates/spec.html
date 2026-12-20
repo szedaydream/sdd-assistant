@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>规格书 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div><a class="link" th:href="@{/settings/ai}">模型设置</a> <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form></div>
+</div>
+<div class="container">
+    <div class="flash success" th:if="${success}" th:text="${success}"></div>
+    <div class="flash error" th:if="${error}" th:text="${error}"></div>
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h1 th:text="${project.requirementName} + ' 规格书草稿'">规格书</h1>
+            <span class="badge" th:text="${content.source}">规则模板</span>
+        </div>
+        <p class="muted">版本 v<span th:text="${spec.versionNo}"></span> · 状态 <span th:text="${spec.status}"></span>。页面按纯文本转义显示。</p>
+        <div th:if="${content.source != null and content.source.contains('AI')}" class="success-box">
+            本次草稿由当前账号配置的大模型辅助生成；质量检查和四角色审查仍由规则模板执行，最终必须人工确认。
+        </div>
+        <div th:if="${content.source != null and content.source.contains('规则模板')}" class="muted" style="margin-bottom:10px">
+            本次草稿使用规则模板生成，未调用大模型。
+        </div>
+
+        <form th:if="${spec.status != 'CONFIRMED'}" th:action="@{/projects/{id}/spec/save(id=${project.id})}" method="post"
+              th:attr="data-project-id=${project.id},data-spec-id=${spec.id}">
+            <div class="field">
+                <label for="functionalDescription">一、功能描述</label>
+                <textarea id="functionalDescription" name="functionalDescription" rows="6" required th:text="${content.functionalDescription}"></textarea>
+                <div class="ai-assist" data-field="functionalDescription">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：写成校园社团场景">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="inputsOutputs">二、输入输出</label>
+                <textarea id="inputsOutputs" name="inputsOutputs" rows="5" required th:text="${content.inputsOutputs}"></textarea>
+                <div class="ai-assist" data-field="inputsOutputs">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：补上输出格式和尺寸">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="constraints">三、约束条件</label>
+                <textarea id="constraints" name="constraints" rows="5" required th:text="${content.constraints}"></textarea>
+                <div class="ai-assist" data-field="constraints">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：补充异常处理和权限控制">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="acceptanceCriteria">四、验收标准</label>
+                <textarea id="acceptanceCriteria" name="acceptanceCriteria" rows="5" required th:text="${content.acceptanceCriteria}"></textarea>
+                <span class="muted">验收标准要写成可验证条件，例如：输入……时，系统返回……；响应时间不超过……秒。</span>
+                <div class="ai-assist" data-field="acceptanceCriteria">
+                    <input type="text" class="ai-hint" placeholder="可选提示词，例如：每条都写成可测试的输入、条件和结果">
+                    <button type="button" class="btn secondary small ai-btn">AI辅助生成</button>
+                    <span class="ai-status muted"></span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">保存草稿并去审查</button>
+                <a class="btn secondary" th:href="@{/projects/{id}(id=${project.id})}">返回项目</a>
+                <a class="btn secondary" th:href="@{/projects/{id}/versions(id=${project.id})}">版本历史</a>
+            </div>
+        </form>
+        <div th:if="${spec.status == 'CONFIRMED'}">
+            <div class="success-box">该版本已确认并归档，不能直接修改。如需调整，请返回项目页重新生成新版本。</div>
+            <div class="actions">
+                <a class="btn" th:href="@{/projects/{id}/export(id=${project.id})}">导出提示词</a>
+                <a class="btn secondary" th:href="@{/projects/{id}/archive(id=${project.id})}">归档记录</a>
+                <a class="btn secondary" th:href="@{/projects/{id}/versions(id=${project.id})}">版本历史</a>
+                <a class="btn secondary" th:href="@{/projects/{id}(id=${project.id})}">返回项目</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/ai-assist.js}"></script>
+</body>
+</html>

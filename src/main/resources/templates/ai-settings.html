@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>模型设置 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div>
+        <a class="link" th:href="@{/settings/ai}">模型设置</a>
+        <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form>
+    </div>
+</div>
+<div class="container">
+    <div class="flash success" th:if="${success}" th:text="${success}"></div>
+    <div class="flash error" th:if="${error}" th:text="${error}"></div>
+    <div class="card" style="max-width:680px;margin:30px auto">
+        <h1>模型设置</h1>
+        <p class="muted">配置只对当前登录账号生效。API密钥使用AES-GCM加密保存，页面不回显，也不写入日志。</p>
+        <p class="muted">模型用在项目页的“生成规格草稿”步骤：把项目名称、背景、技术栈和一句话需求交给模型生成四要素草稿；之后的质量检查和四角色审查仍由规则模板完成。</p>
+        <p><strong>当前生效来源：</strong><span class="badge" th:text="${effectiveSource}">未配置</span></p>
+        <form id="aiSettingsForm" th:action="@{/settings/ai}" method="post">
+            <div class="field">
+                <label for="baseUrl">API地址</label>
+                <input id="baseUrl" type="text" name="baseUrl" th:value="${setting != null ? setting.baseUrl : ''}" placeholder="例如 https://api.deepseek.com/v1" required>
+                <span class="muted">OpenAI兼容接口地址，不能是localhost或内网地址。</span>
+            </div>
+            <div class="field">
+                <label for="model">模型名称</label>
+                <input id="model" type="text" name="model" th:value="${setting != null ? setting.model : ''}" placeholder="例如 deepseek-chat" required>
+            </div>
+            <div class="field">
+                <label for="apiKey">API密钥</label>
+                <input id="apiKey" type="password" name="apiKey" autocomplete="off" th:placeholder="${hasKey ? '已保存，留空表示不修改' : '请输入API密钥'}">
+                <span class="muted" th:if="${hasKey}">当前账号已保存密钥，不会在页面显示。</span>
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">保存我的模型配置</button>
+                <button class="btn secondary" type="button" id="testConnectionBtn">测试连通性</button>
+                <a class="btn secondary" th:href="@{/projects}">返回项目列表</a>
+            </div>
+            <div id="testResult" class="ai-status muted" style="margin-top:10px"></div>
+        </form>
+        <form th:if="${hasKey}" th:action="@{/settings/ai/clear}" method="post" style="margin-top:14px" onsubmit="return confirm('确定清除当前账号的模型配置吗？')">
+            <button class="btn danger" type="submit">清除我的模型配置</button>
+        </form>
+        <p class="muted" style="margin-top:16px">没有账号配置时，会尝试使用部署者通过环境变量配置的默认模型；两者都没有时使用规则模板。</p>
+    </div>
+</div>
+<script th:src="@{/js/ai-assist.js}"></script>
+</body>
+</html>

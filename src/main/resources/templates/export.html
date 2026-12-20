@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>导出提示词 - SDD规格书助手</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/projects}">SDD规格书助手</a>
+    <div><a class="link" th:href="@{/settings/ai}">模型设置</a> <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">退出登录</button></form></div>
+</div>
+<div class="container">
+    <div class="flash success" th:if="${success}" th:text="${success}"></div>
+    <div class="card">
+        <h1>已确认，可导出</h1>
+        <p class="muted">版本 v<span th:text="${spec.versionNo}"></span> · 状态 <span th:text="${spec.status}"></span>。本轮P0问题已关闭并保存快照。</p>
+        <div class="success-box">规格已确认并归档。下面是可以复制给DSH/ClaudeCode的提示词。</div>
+
+        <h2>给AI编码工具的提示词</h2>
+        <textarea id="promptBox" rows="16" readonly th:text="${prompt}"></textarea>
+        <div class="actions">
+            <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('promptBox').value)">复制提示词</button>
+            <a class="btn" th:href="@{/projects/{id}/download/pack(id=${project.id})}">下载Vibe Coding包</a>
+            <a class="btn secondary" th:href="@{/projects/{id}/download/prompt(id=${project.id})}">下载提示词</a>
+            <a class="btn secondary" th:href="@{/projects/{id}/download/spec(id=${project.id})}">下载SPEC.md</a>
+            <a class="btn secondary" th:href="@{/projects/{id}/download/review(id=${project.id})}">下载REVIEW.md</a>
+            <a class="btn secondary" th:href="@{/projects/{id}/archive(id=${project.id})}">查看归档</a>
+            <a class="btn secondary" th:href="@{/projects/{id}(id=${project.id})}">返回项目</a>
+        </div>
+
+        <h2>验收清单</h2>
+        <ul>
+            <li th:each="item : ${items}" th:text="${item.item}"></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>
