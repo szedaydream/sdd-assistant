@@ -1,4 +1,6 @@
-# SDD规格书助手（P0原型）
+# SDD规格书助手
+
+第一次拿到项目请先看：[组员先看.md](组员先看.md)。下面是完整说明。
 
 按[SPEC.md](SPEC.md) v0.6实现的P0+P1可演示版本。技术栈为Java 17+Spring Boot 3.5.16+MySQL 8，页面使用Thymeleaf服务端渲染。
 
