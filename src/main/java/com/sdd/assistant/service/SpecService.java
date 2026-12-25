@@ -11,6 +11,7 @@ import java.util.*;
 
 @Service
 public class SpecService {
+    private static final int MAX_VERSIONS_PER_PROJECT = 50;
     private final SpecRepository specRepository;
     private final ReviewRepository reviewRepository;
     private final AcceptanceRepository acceptanceRepository;
@@ -46,12 +47,14 @@ public class SpecService {
             }
         }
         String json = toJson(content);
+        validateContent(content);
         Specification latest = specRepository.findLatestByProject(project.getId()).orElse(null);
         long id;
         if (latest != null && !"CONFIRMED".equals(latest.getStatus())) {
             specRepository.updateContent(latest.getId(), json);
             id = latest.getId();
         } else {
+            checkVersionLimit(project.getId());
             id = specRepository.insert(project.getId(), specRepository.nextVersion(project.getId()), json);
         }
         reviewRepository.deleteBySpecId(id);
@@ -80,6 +83,7 @@ public class SpecService {
         if ("CONFIRMED".equals(spec.getStatus())) {
             throw new IllegalArgumentException("已确认版本不能修改，请重新生成新版本");
         }
+        validateContent(content);
         specRepository.updateContent(spec.getId(), toJson(content));
         reviewRepository.deleteBySpecId(spec.getId());
         acceptanceRepository.deleteBySpecId(spec.getId());
@@ -141,6 +145,7 @@ public class SpecService {
 
     @Transactional
     public Specification rollback(Project project, Specification source) {
+        checkVersionLimit(project.getId());
         SpecContent copy = loadContent(source);
         copy.setSource("回滚自 v" + source.getVersionNo());
         String json = toJson(copy);
@@ -159,6 +164,31 @@ public class SpecService {
         diffs.add(diff("约束条件", a.getConstraints(), b.getConstraints()));
         diffs.add(diff("验收标准", a.getAcceptanceCriteria(), b.getAcceptanceCriteria()));
         return diffs;
+    }
+
+    private void checkVersionLimit(long projectId) {
+        if (specRepository.countByProject(projectId) >= MAX_VERSIONS_PER_PROJECT) {
+            throw new IllegalArgumentException("每个项目最多保存50个规格版本");
+        }
+    }
+
+    private void validateContent(SpecContent c) {
+        if (c == null) {
+            throw new IllegalArgumentException("规格内容不能为空");
+        }
+        checkField(c.getFunctionalDescription(), "功能描述");
+        checkField(c.getInputsOutputs(), "输入输出");
+        checkField(c.getConstraints(), "约束条件");
+        checkField(c.getAcceptanceCriteria(), "验收标准");
+    }
+
+    private void checkField(String text, String label) {
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException(label + "不能为空");
+        }
+        if (text.length() > AiService.MAX_FIELD_LENGTH) {
+            throw new IllegalArgumentException(label + "不能超过10000字符");
+        }
     }
 
     private FieldDiff diff(String label, String a, String b) {

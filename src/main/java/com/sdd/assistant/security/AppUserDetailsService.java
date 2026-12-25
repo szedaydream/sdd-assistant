@@ -24,7 +24,11 @@ public class AppUserDetailsService implements UserDetailsService {
         if (loginAttemptService.isLocked(username)) {
             throw new LockedException("账号暂时锁定，请稍后再试");
         }
-        AppUser user = userRepository.findByUsername(username)
+        String candidate = username == null ? "" : username.trim();
+        if (candidate.isEmpty() || candidate.length() > 30) {
+            throw new UsernameNotFoundException("用户不存在");
+        }
+        AppUser user = userRepository.findByUsername(candidate)
                 .orElseThrow(() -> new UsernameNotFoundException("用户不存在"));
         return User.withUsername(user.getUsername())
                 .password(user.getPasswordHash())

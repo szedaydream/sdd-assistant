@@ -43,12 +43,13 @@
             </div>
             <div id="testResult" class="ai-status muted" style="margin-top:10px"></div>
         </form>
-        <form th:if="${hasKey}" th:action="@{/settings/ai/clear}" method="post" style="margin-top:14px" onsubmit="return confirm('确定清除当前账号的模型配置吗？')">
+        <form th:if="${hasKey}" th:action="@{/settings/ai/clear}" method="post" style="margin-top:14px" data-confirm="确定清除当前账号的模型配置吗？">
             <button class="btn danger" type="submit">清除我的模型配置</button>
         </form>
         <p class="muted" style="margin-top:16px">没有账号配置时，会尝试使用部署者通过环境变量配置的默认模型；两者都没有时使用规则模板。</p>
     </div>
 </div>
 <script th:src="@{/js/ai-assist.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
 </body>
 </html>

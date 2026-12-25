@@ -46,6 +46,11 @@ public class ProjectRepository {
         return list.stream().findFirst();
     }
 
+    public int countByOwner(long ownerId) {
+        Integer n = jdbc.queryForObject("select count(*) from projects where owner_id = ?", Integer.class, ownerId);
+        return n == null ? 0 : n;
+    }
+
     public long insert(Project p) {
         KeyHolder holder = new GeneratedKeyHolder();
         jdbc.update(con -> {

@@ -10,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 
@@ -22,7 +21,7 @@ public class CryptoService {
                          @Value("${app.crypto.key-file:.sdd-crypto.key}") String keyFile) {
         byte[] raw;
         if (envKey != null && !envKey.isBlank()) {
-            raw = sha256(envKey.getBytes(StandardCharsets.UTF_8));
+            raw = decodeConfiguredKey(envKey.trim());
         } else {
             raw = loadOrCreateKeyFile(Paths.get(keyFile));
         }
@@ -69,22 +68,48 @@ public class CryptoService {
     private byte[] loadOrCreateKeyFile(Path path) {
         try {
             if (Files.exists(path)) {
-                return Base64.getDecoder().decode(Files.readString(path, StandardCharsets.UTF_8).trim());
+                byte[] existing = Base64.getDecoder().decode(Files.readString(path, StandardCharsets.UTF_8).trim());
+                if (existing.length != 32) {
+                    throw new IllegalStateException("本地加密密钥长度不正确");
+                }
+                restrictPermissions(path);
+                return existing;
             }
             byte[] generated = new byte[32];
             new SecureRandom().nextBytes(generated);
             Files.writeString(path, Base64.getEncoder().encodeToString(generated), StandardCharsets.UTF_8);
+            restrictPermissions(path);
             return generated;
         } catch (Exception e) {
             throw new IllegalStateException("本地加密密钥初始化失败");
         }
     }
 
-    private byte[] sha256(byte[] input) {
+    private byte[] decodeConfiguredKey(String value) {
         try {
-            return MessageDigest.getInstance("SHA-256").digest(input);
+            byte[] decoded;
+            if (value.matches("[0-9a-fA-F]{64}")) {
+                decoded = new byte[32];
+                for (int i = 0; i < 32; i++) {
+                    decoded[i] = (byte) Integer.parseInt(value.substring(i * 2, i * 2 + 2), 16);
+                }
+            } else {
+                decoded = Base64.getDecoder().decode(value);
+            }
+            if (decoded.length != 32) {
+                throw new IllegalArgumentException("not 32 bytes");
+            }
+            return decoded;
         } catch (Exception e) {
-            throw new IllegalStateException("加密密钥初始化失败");
+            throw new IllegalStateException("APP_CRYPTO_KEY必须是Base64编码的32字节随机密钥或64位十六进制密钥");
+        }
+    }
+
+    private void restrictPermissions(Path path) {
+        try {
+            Files.setPosixFilePermissions(path, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+        } catch (Exception ignored) {
+            // Windows and non-POSIX filesystems do not support POSIX permissions.
         }
     }
 }

@@ -20,7 +20,7 @@
         <h2>给AI编码工具的提示词</h2>
         <textarea id="promptBox" rows="16" readonly th:text="${prompt}"></textarea>
         <div class="actions">
-            <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('promptBox').value)">复制提示词</button>
+            <button class="btn" type="button" data-copy-target="promptBox">复制提示词</button>
             <a class="btn" th:href="@{/projects/{id}/download/pack(id=${project.id})}">下载Vibe Coding包</a>
             <a class="btn secondary" th:href="@{/projects/{id}/download/prompt(id=${project.id})}">下载提示词</a>
             <a class="btn secondary" th:href="@{/projects/{id}/download/spec(id=${project.id})}">下载SPEC.md</a>
@@ -35,5 +35,6 @@
         </ul>
     </div>
 </div>
+<script th:src="@{/js/ui.js}"></script>
 </body>
 </html>

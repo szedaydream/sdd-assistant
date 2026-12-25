@@ -8,6 +8,7 @@ import java.util.List;
 
 @Service
 public class ProjectService {
+    private static final int MAX_PROJECTS_PER_USER = 50;
     private final ProjectRepository projectRepository;
 
     public ProjectService(ProjectRepository projectRepository) {
@@ -26,6 +27,9 @@ public class ProjectService {
     public long create(long ownerId, Project p) {
         p.setOwnerId(ownerId);
         validate(p);
+        if (projectRepository.countByOwner(ownerId) >= MAX_PROJECTS_PER_USER) {
+            throw new IllegalArgumentException("每个账号最多保存50个项目");
+        }
         return projectRepository.insert(p);
     }
 

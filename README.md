@@ -21,7 +21,8 @@
 - P1：前端“模型设置”页，按登录账号配置API地址、模型和密钥，只对当前账号生效
 - P1：模型设置页“测试连通性”；项目表单6个字段和规格草稿4个字段都能用AI辅助生成（根据上下文，可选填写提示词）
 - 可选AI接口：账号配置优先，未配置时使用部署者环境变量，失败自动降级到规则模板
-- 安全项：参数化SQL、CSRF、输出转义、登录失败限速、会话超时、统一错误页
+- 安全项：参数化SQL、CSRF、输出转义、登录限速与IP维度封锁、会话超时、统一错误页、CSP安全头
+- 公网加固：SSRF地址校验、AI响应2MB上限、AI调用频率限制、项目/版本/字段长度边界、密码强度校验、Tomcat 10.1.60；详见[SECURITY-FIXES.md](SECURITY-FIXES.md)
 
 ## 环境
 
@@ -58,6 +59,14 @@ docker compose up -d --build
 
 ```powershell
 docker compose down
+```
+
+本机用Docker的HTTP访问时，在`.env`中设置`COOKIE_SECURE=false`；公网HTTPS部署保持`COOKIE_SECURE=true`。
+
+`APP_CRYPTO_KEY`必须是32字节随机密钥的Base64编码（或64位十六进制），不要用普通口令。可以这样生成：
+
+```bash
+openssl rand -base64 32
 ```
 
 ### 方式C：手动启动
@@ -111,10 +120,11 @@ java -jar target\sdd-assistant-0.1.0.jar
 | `AI_BASE_URL` | 空 | OpenAI兼容接口基础地址，如`https://api.deepseek.com/v1` |
 | `AI_API_KEY` | 空 | 模型API密钥，只从环境变量读取 |
 | `AI_MODEL` | 空 | 模型名，如`deepseek-chat` |
-| `COOKIE_SECURE` | false | 生产HTTPS环境设置为true |
+| `COOKIE_SECURE` | true | 会话Cookie的Secure属性；公网HTTPS保持true，本机HTTP联调时可显式设为false |
 | `AI_ALLOW_PRIVATE_HOSTS` | false | 是否允许账号配置本机/内网AI地址，演示默认禁止 |
-| `APP_CRYPTO_KEY` | 必填（Docker） | API密钥加密主密钥；本机Windows启动不填时会在`APP_CRYPTO_KEY_FILE`生成本地密钥文件，Docker部署需在`.env`设置 |
+| `APP_CRYPTO_KEY` | 必填（Docker） | 32字节随机主密钥的Base64编码或64位十六进制；本机Windows启动不填时会在`APP_CRYPTO_KEY_FILE`生成本地密钥文件，Docker部署需在`.env`设置 |
 | `APP_CRYPTO_KEY_FILE` | `.sdd-crypto.key` | 本地加密主密钥文件路径，不要提交到代码仓库 |
+| `TRUSTED_PROXIES` | `127.0.0.1,::1,0:0:0:0:0:0:0:1` | 只有这些反向代理的`X-Forwarded-For`才用于限速；Caddy与应用同机时保持默认 |
 
 AI三个环境变量可以作为部署者默认配置；任一为空且账号没有自己的配置时，系统只用规则模板。登录后可在顶部“模型设置”页填写自己的API地址、模型和密钥，配置只对当前登录账号生效并保存到数据库，密钥用AES-GCM加密，页面不回显，也不写入日志。AI调用失败时页面会显示降级提示，核心流程不受影响。
 
@@ -149,6 +159,18 @@ SDD规格书助手/
 ├─ src/main/resources/     Thymeleaf页面、CSS、配置
 └─ TEST-REPORT.md          验收测试记录
 ```
+
+## 公网部署要点
+
+推荐一台Linux云服务器 + Docker Compose + Caddy自动HTTPS：
+
+1. `.env`使用随机强密码和新的邀请码；
+2. 应用只映射`127.0.0.1:9090`，MySQL不映射到宿主机；
+3. Caddy监听80/443并反向代理到`127.0.0.1:9090`；
+4. 安全组只开放22、80、443；
+5. 上线前检查CSP、HTTPS、Cookie Secure、SSRF拦截和登录锁定。
+
+完整操作步骤见[DEPLOY.md](DEPLOY.md)。
 
 ## 已知限制
 

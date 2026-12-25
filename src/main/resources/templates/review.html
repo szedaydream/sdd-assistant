@@ -56,8 +56,8 @@
                 <button class="btn" type="submit">运行四角色审查</button>
             </form>
             <a th:if="${spec.status != 'CONFIRMED'}" class="btn secondary" th:href="@{/projects/{id}/spec(id=${project.id})}">编辑规格草稿</a>
-            <form th:if="${reviewed and !hasP0 and spec.status != 'CONFIRMED'}" th:action="@{/projects/{id}/confirm(id=${project.id})}" method="post" class="inline-form">
-                <button class="btn" type="submit" onclick="return confirm('确认后将保存规格快照并允许导出，确定吗？')">确认规格并归档</button>
+            <form th:if="${reviewed and !hasP0 and spec.status != 'CONFIRMED'}" th:action="@{/projects/{id}/confirm(id=${project.id})}" method="post" class="inline-form" data-confirm="确认后将保存规格快照并允许导出，确定吗？">
+                <button class="btn" type="submit">确认规格并归档</button>
             </form>
             <a th:if="${spec.status == 'CONFIRMED'}" class="btn" th:href="@{/projects/{id}/export(id=${project.id})}">导出提示词</a>
             <a th:if="${spec.status == 'CONFIRMED'}" class="btn secondary" th:href="@{/projects/{id}/archive(id=${project.id})}">归档记录</a>
@@ -65,5 +65,6 @@
         </div>
     </div>
 </div>
+<script th:src="@{/js/ui.js}"></script>
 </body>
 </html>

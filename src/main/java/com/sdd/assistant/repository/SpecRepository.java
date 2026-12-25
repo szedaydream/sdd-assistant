@@ -56,6 +56,11 @@ public class SpecRepository {
         return v == null ? 1 : v;
     }
 
+    public int countByProject(long projectId) {
+        Integer n = jdbc.queryForObject("select count(*) from specifications where project_id = ?", Integer.class, projectId);
+        return n == null ? 0 : n;
+    }
+
     public long insert(long projectId, int version, String contentJson) {
         KeyHolder holder = new GeneratedKeyHolder();
         jdbc.update(con -> {

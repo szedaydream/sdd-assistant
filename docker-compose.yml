@@ -5,6 +5,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: sdd_assistant
+      MYSQL_USER: sdd_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     volumes:
       - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
       - sdd_db:/var/lib/mysql
@@ -23,13 +25,13 @@ services:
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: sdd_assistant
-      DB_USER: root
-      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      DB_USER: sdd_app
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       APP_INVITE_CODE: ${APP_INVITE_CODE:?set APP_INVITE_CODE in .env}
       APP_CRYPTO_KEY: ${APP_CRYPTO_KEY:?set APP_CRYPTO_KEY in .env}
-      COOKIE_SECURE: "false"
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
 
 volumes:
   sdd_db:

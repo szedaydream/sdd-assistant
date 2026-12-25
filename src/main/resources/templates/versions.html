@@ -25,7 +25,7 @@
                 <td th:text="${v.confirmedAt == null ? '—' : v.confirmedAt}"></td>
                 <td>
                     <div class="actions" style="margin-top:0">
-                        <form th:action="@{/projects/{id}/versions/{verId}/rollback(id=${project.id},verId=${v.id})}" method="post" class="inline-form" onsubmit="return confirm('将把该版本复制为新的草稿版本，确定吗？')">
+                        <form th:action="@{/projects/{id}/versions/{verId}/rollback(id=${project.id},verId=${v.id})}" method="post" class="inline-form" data-confirm="将把该版本复制为新的草稿版本，确定吗？">
                             <button class="btn secondary small" type="submit">回滚为新草稿</button>
                         </form>
                         <a class="btn secondary small" th:href="@{/projects/{id}/versions/compare(id=${project.id},from=${v.id},to=${versions[0].id})}">与最新版对比</a>
@@ -41,5 +41,6 @@
         </div>
     </div>
 </div>
+<script th:src="@{/js/ui.js}"></script>
 </body>
 </html>

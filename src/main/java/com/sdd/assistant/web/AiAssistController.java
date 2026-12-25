@@ -24,14 +24,17 @@ public class AiAssistController {
     private final UserService userService;
     private final ProjectService projectService;
     private final SpecRepository specRepository;
+    private final AiRateLimitService aiRateLimitService;
 
     public AiAssistController(AiService aiService, AiSettingsService aiSettingsService, UserService userService,
-                              ProjectService projectService, SpecRepository specRepository) {
+                              ProjectService projectService, SpecRepository specRepository,
+                              AiRateLimitService aiRateLimitService) {
         this.aiService = aiService;
         this.aiSettingsService = aiSettingsService;
         this.userService = userService;
         this.projectService = projectService;
         this.specRepository = specRepository;
+        this.aiRateLimitService = aiRateLimitService;
     }
 
     private long userId(Authentication auth) {
@@ -48,6 +51,7 @@ public class AiAssistController {
             String model = str(body.get("model"));
             String apiKey = str(body.get("apiKey"));
             AiConfig config = aiSettingsService.buildCandidate(uid, baseUrl, model, apiKey);
+            aiRateLimitService.check(uid);
             String message = aiService.testConnection(config);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("ok", true);
@@ -56,7 +60,7 @@ public class AiAssistController {
         } catch (IllegalArgumentException e) {
             return error(HttpStatus.BAD_REQUEST, e.getMessage());
         } catch (Exception e) {
-            return error(HttpStatus.BAD_GATEWAY, "连接失败：" + safeMessage(e));
+            return error(HttpStatus.BAD_GATEWAY, "连接失败，请检查配置或稍后重试");
         }
     }
 
@@ -73,6 +77,7 @@ public class AiAssistController {
             if (config == null) {
                 return error(HttpStatus.BAD_REQUEST, "当前账号未配置模型，请先到模型设置保存配置");
             }
+            aiRateLimitService.check(uid);
 
             Long projectId = parseLong(body.get("projectId"));
             Long specId = parseLong(body.get("specId"));
@@ -121,7 +126,7 @@ public class AiAssistController {
         } catch (IllegalArgumentException e) {
             return error(HttpStatus.BAD_REQUEST, e.getMessage());
         } catch (Exception e) {
-            return error(HttpStatus.BAD_GATEWAY, "AI调用失败：" + safeMessage(e));
+            return error(HttpStatus.BAD_GATEWAY, "AI调用失败，请稍后重试");
         }
     }
 
@@ -145,14 +150,6 @@ public class AiAssistController {
         out.put("ok", false);
         out.put("error", message == null ? "请求失败" : message);
         return ResponseEntity.status(status).body(out);
-    }
-
-    private String safeMessage(Exception e) {
-        String m = e.getMessage();
-        if (m == null || m.isBlank()) {
-            return e.getClass().getSimpleName();
-        }
-        return m.length() > 160 ? m.substring(0, 160) : m;
     }
 
     private String str(Object o) {
